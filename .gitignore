@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+# 建模源文件(442MB,不参与构建,不上传)
+建模/
+.tools/

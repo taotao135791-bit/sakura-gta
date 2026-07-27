@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>樱都侠影 SAKURA DRIFT</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="ui-root">
+    <!-- 标题屏 -->
+    <div id="title-screen">
+      <div id="title-inner">
+        <h1 id="game-title">樱都侠影<span id="game-title-sub">SAKURA DRIFT</span></h1>
+        <div id="loading-wrap">
+          <div id="loading-bar-box"><div id="loading-bar"></div></div>
+          <div id="loading-text">加载中… 0%</div>
+        </div>
+        <button id="start-button" class="hidden">点击开始</button>
+        <div id="char-select" class="hidden">
+          <button id="char-prev" aria-label="上一个角色">‹</button>
+          <div id="char-info">
+            <div id="char-preview"></div>
+            <div id="char-name">隼人</div>
+            <div id="char-desc">连帽衫少年 · 经典造型</div>
+          </div>
+          <button id="char-next" aria-label="下一个角色">›</button>
+        </div>
+        <div id="title-hint">WASD 移动 / F 上车·互动 / Shift 跑·漂移 / E 对话 / M 静音 / 点击画面锁定鼠标转视角·滚轮缩放</div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <canvas id="minimap" width="180" height="180"></canvas>
+      <div id="top-right">
+        <div id="stars"><span class="star" data-i="1">★</span><span class="star" data-i="2">★</span><span class="star" data-i="3">★</span></div>
+        <div id="money">¥0</div>
+      </div>
+      <div id="speedo" class="hidden"><span id="speed-num">0</span><span id="speed-unit">km/h</span></div>
+      <div id="mission-banner" class="hidden"></div>
+      <div id="mission-timer" class="hidden">0:00</div>
+      <div id="prompt" class="hidden"></div>
+      <div id="mute-tag" class="hidden">🔇 静音中</div>
+    </div>
+
+    <!-- 对话框 -->
+    <div id="dialogue" class="hidden">
+      <img id="dlg-portrait" alt="" />
+      <div id="dlg-main">
+        <div id="dlg-name"></div>
+        <div id="dlg-text"></div>
+        <div id="dlg-next">E / 点击 ▸</div>
+      </div>
+    </div>
+
+    <!-- 任务完成卡 -->
+    <div id="mission-complete" class="hidden">任务完成！<span id="mc-bonus">+¥5000</span></div>
+
+    <!-- 被捕 -->
+    <div id="busted" class="hidden"><div id="busted-flash"></div><div id="busted-text">逮 捕</div></div>
+
+    <!-- 漫画过场 -->
+    <div id="cutscene" class="hidden">
+      <img id="cutscene-img" alt="" />
+      <div id="cutscene-caption"></div>
+      <div id="cutscene-next">点击继续 ▸</div>
+    </div>
+
+    <!-- Staff roll -->
+    <div id="staffroll" class="hidden">
+      <div id="staffroll-scroll">
+        <h2>樱都侠影</h2>
+        <h3>SAKURA DRIFT</h3>
+        <p>主演　隼人 / 美咲 / 健三</p>
+        <p>舞台　樱丘市</p>
+        <p>一枚旧怀表，准时送达。</p>
+        <p>—— 跑腿也有跑腿的规矩 ——</p>
+        <p>程序・设计・搭建　Sakura Drift Team</p>
+        <p>素材　KayKit / Kenney / AI 美术</p>
+        <p>引擎　three.js + Vite</p>
+        <p>感谢游玩！</p>
+      </div>
+      <button id="staffroll-end" class="hidden">回到标题</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
