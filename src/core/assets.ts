@@ -205,17 +205,36 @@ export class Assets {
 
     const jobs = entries.map(async (e) => {
       const url = encodeURI(e.url);
-      if (e.kind === 'glb') {
-        const g = await (url.endsWith('.vrm') ? vrmLoader : gltfLoader).loadAsync(url);
-        this.gltfs.set(e.k, g);
-      } else if (e.kind === 'tex') {
-        const t = await texLoader.loadAsync(url);
-        t.colorSpace = THREE.SRGBColorSpace;
-        this.textures.set(e.k, t);
-      } else {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('audio fetch failed: ' + e.url);
-        this.audioData.set(e.k, await res.arrayBuffer());
+      // 弱网/CDN 抖动常见（HTTP2 协议错误等），每个素材重试 3 次再认输
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          if (e.kind === 'glb') {
+            const g = await (url.endsWith('.vrm') ? vrmLoader : gltfLoader).loadAsync(url);
+            this.gltfs.set(e.k, g);
+          } else if (e.kind === 'tex') {
+            const t = await texLoader.loadAsync(url);
+            t.colorSpace = THREE.SRGBColorSpace;
+            this.textures.set(e.k, t);
+          } else {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('audio fetch failed: ' + e.url);
+            this.audioData.set(e.k, await res.arrayBuffer());
+          }
+          break;
+        } catch (err) {
+          if (attempt === 2) {
+            console.error('素材加载失败(已重试 3 次):', e.url, err);
+            // 贴图缺失用 1×1 白图兜底（广告牌变白板，游戏继续）；音频缺失由 AudioSys 解码时跳过
+            if (e.kind === 'tex') {
+              const fallback = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+              fallback.colorSpace = THREE.SRGBColorSpace;
+              fallback.needsUpdate = true;
+              this.textures.set(e.k, fallback);
+            }
+          } else {
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          }
+        }
       }
       tick();
     });

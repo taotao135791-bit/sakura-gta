@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { VRMUtils, type VRM } from '@pixiv/three-vrm';
+import { VRMNodeConstraint, VRMSpringBoneCollider, VRMSpringBoneJoint, VRMUtils, type VRM } from '@pixiv/three-vrm';
 import type { Assets } from '../core/assets';
 import { fitHeight, dropToGround, toonify, addOutline } from '../core/toon';
 import { AnimSet } from './anim';
@@ -306,10 +306,11 @@ export function makeVrmPed(assets: Assets, vrmKey: string): Character {
   const gltf = assets.gltf(vrmKey);
   const vrm = gltf.userData.vrm as VRM;
   const body = skeletonClone(vrm.scene) as THREE.Group;
-  // 剥掉弹簧骨碰撞体/约束节点：克隆后这些辅助对象的内部引用是坏的（bbox 时会崩）
+  // 剥掉弹簧骨碰撞体/关节/约束节点：克隆后这些辅助对象的内部引用是坏的（bbox 时会崩）
+  // 注意：不能用 constructor.name 判断——生产构建压缩后类名会被改写成短名
   const junk: THREE.Object3D[] = [];
   body.traverse((o) => {
-    if (/constraint|collider|springbone/i.test(o.constructor.name)) junk.push(o);
+    if (o instanceof VRMSpringBoneCollider || o instanceof VRMSpringBoneJoint || o instanceof VRMNodeConstraint) junk.push(o);
   });
   for (const j of junk) j.parent?.remove(j);
   body.traverse((o) => {
